@@ -5,6 +5,7 @@ vim.opt.shiftwidth = 2
 vim.opt.expandtab = true
 vim.opt.wrap = false
 vim.opt.ignorecase = true
+vim.opt.termguicolors = true
 -- Set <space> as the leader key
 -- See `:h mapleader`
 -- NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -93,7 +94,7 @@ end, { desc = 'Print the git blame for the current line' })
 -- Add the "nohlsearch" package to automatically disable search highlighting after
 -- 'updatetime' and when going to insert mode.
 vim.cmd('packadd! nohlsearch')
-
+vim.cmd.colorscheme("habamax")
 -- Install third-party plugins via "vim.pack.add()".
 vim.pack.add({
   -- Quickstart configs for LSP
