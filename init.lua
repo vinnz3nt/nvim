@@ -87,6 +87,20 @@ vim.api.nvim_create_user_command('GitBlameLine', function()
   print(vim.system({ 'git', 'blame', '-L', line_number .. ',+1', filename }):wait().stdout)
 end, { desc = 'Print the git blame for the current line' })
 
+-- NOTEBOOKS (.ipynb): PYTHON ENVIRONMENT
+--
+-- Neovim's own Python environment. Create it once per machine:
+--   python3 -m venv ~/.local/share/nvim/venv
+--   ~/.local/share/nvim/venv/bin/pip install pynvim jupyter_client jupytext nbformat ipykernel pillow
+-- then restart, run `:UpdateRemotePlugins`, and restart again.
+local nvim_venv_bin = vim.fn.expand('~/.local/share/nvim/venv/bin')
+if vim.fn.executable(nvim_venv_bin .. '/python') == 1 then
+  vim.g.python3_host_prog = nvim_venv_bin .. '/python'
+  vim.env.PATH = vim.env.PATH .. ':' .. nvim_venv_bin -- So the jupytext command is found
+end
+vim.g.molten_virt_text_output = true -- Show output below the cell
+vim.g.molten_auto_image_popup = true -- Open plots in an external image viewer
+
 -- PLUGINS
 --
 -- See `:h :packadd`, `:h vim.pack`
@@ -109,6 +123,9 @@ vim.pack.add({
   -- File tree, with per-filetype icons (icons require a Nerd Font in the terminal)
   'https://github.com/nvim-tree/nvim-web-devicons',
   'https://github.com/nvim-tree/nvim-tree.lua',
+  -- Jupyter notebooks: run code in a kernel, and open .ipynb files as Python
+  'https://github.com/benlubas/molten-nvim',
+  'https://github.com/GCBallesteros/jupytext.nvim',
   -- Color scheme
   { src = 'https://github.com/catppuccin/nvim', name = 'catppuccin' },
 })
@@ -148,3 +165,28 @@ require('nvim-tree').setup {
   },
 }
 vim.keymap.set('n', '<leader>e', '<cmd>NvimTreeToggle<CR>', { desc = 'Toggle file tree'})
+
+-- Open .ipynb files as Python with `# %%` cell markers (needs the jupytext command)
+if vim.fn.executable('jupytext') == 1 then
+  require('jupytext').setup { style = 'percent' }
+end
+
+-- Run the `# %%` cell under the cursor
+local function run_cell()
+  if vim.fn.exists('*MoltenEvaluateRange') == 0 then
+    vim.notify('Molten is not registered: run :UpdateRemotePlugins and restart', vim.log.levels.WARN)
+    return
+  end
+  local first = vim.fn.search('^# %%', 'bcnW') + 1
+  local next_cell = vim.fn.search('^# %%', 'nW')
+  local last = next_cell == 0 and vim.fn.line('$') or next_cell - 1
+  if first <= last then
+    vim.fn.MoltenEvaluateRange(first, last)
+  end
+end
+
+vim.keymap.set('n', '<leader>mi', '<cmd>MoltenInit<CR>', { desc = 'Notebook: start kernel' })
+vim.keymap.set('n', '<leader>mc', run_cell, { desc = 'Notebook: run cell' })
+vim.keymap.set('n', '<leader>ml', '<cmd>MoltenEvaluateLine<CR>', { desc = 'Notebook: run line' })
+vim.keymap.set('x', '<leader>mr', ':<C-u>MoltenEvaluateVisual<CR>gv', { desc = 'Notebook: run selection' })
+vim.keymap.set('n', '<leader>mo', '<cmd>noautocmd MoltenEnterOutput<CR>', { desc = 'Notebook: enter output' })
