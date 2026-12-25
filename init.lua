@@ -94,7 +94,6 @@ end, { desc = 'Print the git blame for the current line' })
 -- Add the "nohlsearch" package to automatically disable search highlighting after
 -- 'updatetime' and when going to insert mode.
 vim.cmd('packadd! nohlsearch')
-vim.cmd.colorscheme("habamax")
 -- Install third-party plugins via "vim.pack.add()".
 vim.pack.add({
   -- Quickstart configs for LSP
@@ -107,12 +106,45 @@ vim.pack.add({
   'https://github.com/stevearc/quicker.nvim',
   -- Git integration
   'https://github.com/lewis6991/gitsigns.nvim',
+  -- File tree, with per-filetype icons (icons require a Nerd Font in the terminal)
+  'https://github.com/nvim-tree/nvim-web-devicons',
   'https://github.com/nvim-tree/nvim-tree.lua',
+  -- Color scheme
+  { src = 'https://github.com/catppuccin/nvim', name = 'catppuccin' },
 })
+
+-- Set the color scheme before the other plugins, so they pick up its colors.
+-- Flavours: latte (light), frappe, macchiato, mocha (darkest)
+require('catppuccin').setup {
+  flavour = 'mocha',
+  integrations = { nvimtree = true, gitsigns = true, fzf = true },
+}
+vim.cmd.colorscheme('catppuccin-mocha')
 
 require('fzf-lua').setup { fzf_colors = true }
 require('mini.completion').setup {}
 require('quicker').setup {}
 require('gitsigns').setup {}
-require('nvim-tree').setup {}
+require('nvim-web-devicons').setup {}
+require('nvim-tree').setup {
+  renderer = {
+    group_empty = true, -- Show chains of single-child folders on one line
+    highlight_git = 'name', -- Color file names by git status
+    indent_markers = { enable = true },
+    icons = {
+      git_placement = 'after',
+      glyphs = {
+        git = {
+          unstaged = 'M',
+          staged = 'S',
+          unmerged = '!',
+          renamed = 'R',
+          untracked = 'U',
+          deleted = 'D',
+          ignored = '',
+        },
+      },
+    },
+  },
+}
 vim.keymap.set('n', '<leader>e', '<cmd>NvimTreeToggle<CR>', { desc = 'Toggle file tree'})
