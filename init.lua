@@ -168,7 +168,11 @@ vim.keymap.set('n', '<leader>e', '<cmd>NvimTreeToggle<CR>', { desc = 'Toggle fil
 
 -- Open .ipynb files as Python with `# %%` cell markers (needs the jupytext command)
 if vim.fn.executable('jupytext') == 1 then
-  require('jupytext').setup { style = 'percent' }
+  require('jupytext').setup {
+    style = 'percent',
+    output_extension = 'py',
+    force_ft = 'python',
+  }
 end
 
 -- Run the `# %%` cell under the cursor
